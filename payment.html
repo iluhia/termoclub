@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Оплата услуги - ТермоКлуб</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      /* Стили для новой красивой формы оплаты */
+      .payment-card-container {
+        perspective: 1000px;
+        margin-bottom: 2rem;
+      }
+
+      .payment-card {
+        width: 100%;
+        max-width: 400px;
+        height: 250px;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.6s;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      }
+
+      .payment-card.flipped {
+        transform: rotateY(180deg);
+      }
+
+      .payment-card-face {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 15px;
+        background: linear-gradient(45deg, #3a3a3a, #1e1e1e);
+        color: white;
+        padding: 20px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .payment-card-face.back {
+        transform: rotateY(180deg);
+        align-items: flex-start;
+      }
+
+      .card-chip {
+        width: 50px;
+        height: 40px;
+        background: linear-gradient(135deg, #ffe6a7, #d4a574);
+        border-radius: 5px;
+      }
+
+      .card-number-display {
+        font-family: "Courier New", Courier, monospace;
+        font-size: 1.5rem;
+        letter-spacing: 3px;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      }
+
+      .card-details-display {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+      }
+
+      .card-holder-name,
+      .card-expiry-date {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .card-details-display label {
+        font-size: 0.7rem;
+        color: #ccc;
+        margin-bottom: 4px;
+      }
+
+      .card-logo-display {
+        height: 40px;
+        width: 65px;
+        background-size: contain;
+        background-repeat: no-repeat;
+      }
+
+      .magnetic-stripe {
+        width: 100%;
+        height: 50px;
+        background: #000;
+        margin-top: 20px;
+      }
+
+      .cvc-display-container {
+        margin-top: 20px;
+        width: 100%;
+        text-align: right;
+      }
+
+      .cvc-display-container label {
+        color: #ccc;
+        font-size: 0.8rem;
+      }
+
+      .cvc-display {
+        background: white;
+        color: black;
+        padding: 5px 10px;
+        min-width: 80px;
+        text-align: right;
+        font-family: "Courier New", Courier, monospace;
+        border-radius: 4px;
+        margin-top: 5px;
+        display: inline-block;
+      }
+
+      .payment-form-card .form-group input {
+        /* Делаем фон полей ввода чуть светлее, а рамку заметнее */
+        background-color: var(--muted);
+        border: 1px solid var(--border);
+        transition:
+          border-color 0.3s,
+          box-shadow 0.3s;
+      }
+
+      .payment-form-card .form-group input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px var(--primary);
+      }
+
+      .payment-form-card .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      .payment-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      @media (min-width: 768px) {
+        .payment-layout {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      /* Стили для блока "Ваш заказ" */
+      .order-details-card {
+        background-color: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 1rem;
+        padding: 2rem;
+        height: fit-content; /* Чтобы карточка не растягивалась на всю высоту грида */
+      }
+
+      .order-details-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .order-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .order-item-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 0.5rem;
+        flex-shrink: 0;
+      }
+
+      .order-item-info {
+        flex-grow: 1;
+      }
+
+      .order-item-name {
+        font-weight: 500;
+      }
+
+      .order-item-price {
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+
+      .order-total {
+        border-top: 1px solid var(--border);
+        padding-top: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+
+      .order-total-amount {
+        color: var(--primary);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="container">
+        <div class="header-content">
+          <a href="index.html" class="logo">
+            <div class="logo-icon">
+              <svg
+                width="24"
+                height="24"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"
+                />
+              </svg>
+            </div>
+            <span class="logo-text">ТермоКлуб</span>
+          </a>
+          <nav class="nav-desktop">
+            <a href="index.html" class="nav-link">Главная</a>
+            <a href="services.html" class="nav-link">Услуги</a>
+            <a href="specialists.html" class="nav-link">Специалисты</a>
+            <a href="reviews.html" class="nav-link">Отзывы</a>
+            <a href="contacts.html" class="nav-link">Контакты</a>
+          </nav>
+          <div class="header-auth" style="opacity: 1; display: flex">
+            <a href="login.html" class="btn-secondary btn-sm">Вход</a
+            ><a href="register.html" class="btn-primary btn-sm">Регистрация</a>
+          </div>
+          <div class="header-user" style="display: none; opacity: 0">
+            <div class="profile-dropdown">
+              <button id="profile-dropdown-btn" class="profile-dropdown-btn">
+                <span id="user-greeting">Привет, Пользователь!</span
+                ><svg
+                  class="profile-dropdown-icon"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  ></path>
+                </svg>
+              </button>
+              <div id="profile-dropdown-menu" class="profile-dropdown-menu">
+                <a href="profile.html" class="profile-dropdown-item"
+                  >Мой профиль</a
+                ><button id="logout-btn" class="profile-dropdown-item">
+                  Выйти
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="page-container">
+        <div class="page-header animate-on-scroll">
+          <h1 class="page-title">Оплата услуги</h1>
+          <p class="page-subtitle">Завершите бронирование, произведя оплату.</p>
+        </div>
+
+        <div class="payment-layout animate-on-scroll">
+          <!-- Детали заказа -->
+          <div id="order-details" class="order-details-card">
+            <div class="loader"></div>
+          </div>
+
+          <!-- Форма оплаты -->
+          <div class="payment-form-container">
+            <!-- Интерактивная карта -->
+            <div class="payment-card-container">
+              <div id="payment-card" class="payment-card">
+                <div class="payment-card-face front">
+                  <div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: flex-start;
+                    "
+                  >
+                    <div class="card-chip"></div>
+                    <div id="card-logo-display" class="card-logo-display"></div>
+                  </div>
+                  <div id="card-number-display" class="card-number-display">
+                    #### #### #### ####
+                  </div>
+                  <div class="card-details-display">
+                    <!-- Имя владельца убрано -->
+                    <div class="card-expiry-date">
+                      <label>Срок</label>
+                      <div id="card-expiry-display">ММ/ГГ</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="payment-card-face back">
+                  <div class="magnetic-stripe"></div>
+                  <div class="cvc-display-container">
+                    <label>CVC/CVV</label>
+                    <div id="cvc-display" class="cvc-display"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Сама форма -->
+            <div class="payment-form-card">
+              <form id="payment-form">
+                <div class="form-group">
+                  <label for="card-number">Номер карты</label>
+                  <input type="text" id="card-number" required maxlength="19" />
+                  <small
+                    id="card-error"
+                    class="auth-error"
+                    style="display: none; margin-top: 0.5rem; padding: 0.5rem"
+                  ></small>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="expiry-date">Срок действия (ММ/ГГ)</label>
+                    <input type="text" id="expiry-date" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="cvc">CVC/CVV</label>
+                    <input type="text" id="cvc" required />
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary btn-full">
+                  Оплатить
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="auth.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", async () => {
+        const orderDetails = document.getElementById("order-details");
+        const paymentCard = document.getElementById("payment-card");
+        const cardNumberInput = document.getElementById("card-number");
+        const expiryDateInput = document.getElementById("expiry-date");
+        const cvcInput = document.getElementById("cvc");
+        const paymentForm = document.getElementById("payment-form");
+        const cardError = document.getElementById("card-error");
+
+        // --- Логика получения ID услуг из URL ---
+        const urlParams = new URLSearchParams(window.location.search);
+        const appointmentIdsParam = urlParams.get("appointment_ids"); // Для нескольких записей
+        const appointmentIdParam = urlParams.get("appointment_id"); // Для одной записи
+        const serviceIdParam = urlParams.get("service_id"); // Для совместимости со старой логикой
+
+        let appointmentIds = [];
+        if (appointmentIdsParam) {
+          appointmentIds = appointmentIdsParam.split(",");
+        } else if (appointmentIdParam) {
+          appointmentIds.push(appointmentIdParam);
+        }
+
+        // Получаем ID услуг из записей
+        const { data: appointmentsData, error: appointmentsError } =
+          await _supabase
+            .from("appointments")
+            .select("service_id")
+            .in("id", appointmentIds);
+        const serviceIds = appointmentsData?.map((a) => a.service_id) || [];
+
+        if (serviceIds.length === 0) {
+          orderDetails.innerHTML =
+            '<p class="error-message">Ошибка: не найдена услуга для оплаты.</p>';
+          return;
+        }
+
+        // --- Загрузка данных об услугах ---
+        const { data: services, error } = await _supabase
+          .from("services")
+          .select("id, name, price, image_url")
+          .in("id", serviceIds);
+
+        if (error || !services || services.length === 0) {
+          orderDetails.innerHTML =
+            '<p class="error-message">Не удалось загрузить детали заказа.</p>';
+          return;
+        }
+
+        // --- Рендеринг деталей заказа ---
+        let totalAmount = 0;
+        let orderItemsHtml = "";
+
+        services.forEach((service) => {
+          totalAmount += service.price;
+          orderItemsHtml += `
+            <div class="order-item">
+                <img src="${service.image_url}" alt="${service.name}" class="order-item-image">
+                <div class="order-item-info">
+                    <p class="order-item-name">${service.name}</p>
+                </div>
+                <p class="order-item-price">${service.price} ₽</p>
+            </div>
+          `;
+        });
+
+        orderDetails.innerHTML = `
+            <h2 class="order-details-title">Ваш заказ</h2>
+            ${orderItemsHtml}
+            <div class="order-total">
+                <span>Итого к оплате:</span>
+                <span class="order-total-amount">${totalAmount} ₽</span>
+            </div>
+        `;
+
+        // Обновляем текст кнопки оплаты
+        const submitButton = paymentForm.querySelector('button[type="submit"]');
+        if (submitButton) {
+          submitButton.textContent = `Оплатить ${totalAmount} ₽`;
+        }
+
+        // --- Логика интерактивной карты ---
+        const cardNumberDisplay = document.getElementById(
+          "card-number-display",
+        );
+        const cardExpiryDisplay = document.getElementById(
+          "card-expiry-display",
+        );
+        const cardLogoDisplay = document.getElementById("card-logo-display");
+        const cvcDisplay = document.getElementById("cvc-display");
+
+        // --- Логика валидации и определения типа карты ---
+
+        // Алгоритм Луна для проверки валидности номера карты
+        function luhnCheck(val) {
+          let sum = 0;
+          let numdigits = val.length;
+          let parity = numdigits % 2;
+          for (let i = 0; i < numdigits; i++) {
+            let digit = parseInt(val.charAt(i));
+            if (i % 2 == parity) digit *= 2;
+            if (digit > 9) digit -= 9;
+            sum += digit;
+          }
+          return sum % 10 == 0;
+        }
+
+        // Определение типа карты по БИН
+        function detectCardType(number) {
+          const firstDigit = number.substring(0, 1);
+          const firstTwo = number.substring(0, 2);
+          const firstFour = number.substring(0, 4);
+
+          // Приоритет для Tinkoff по известным БИНам
+          if (
+            ["5100", "5106", "5213", "5549", "5189", "2200"].some((bin) =>
+              number.startsWith(bin),
+            )
+          ) {
+            // Проверим, что это действительно Тинькофф (упрощенная проверка)
+            if (number.startsWith("220011")) return "tinkoff"; // Tinkoff MIR
+            if (["5100", "5213", "5549"].some((bin) => number.startsWith(bin)))
+              return "tinkoff"; // Tinkoff MC
+          }
+
+          // МИР
+          if (firstFour.match(/^220[0-4]/)) {
+            return "mir";
+          }
+          // MasterCard
+          if (parseInt(firstTwo) >= 51 && parseInt(firstTwo) <= 55) {
+            return "mastercard";
+          }
+          if (
+            firstFour.match(/^222[1-9]/) ||
+            firstFour.match(/^22[3-9]/) ||
+            firstFour.match(/^2[3-6]/) ||
+            firstFour.match(/^27[0-1]/) ||
+            firstFour.match(/^2720/)
+          ) {
+            return "mastercard";
+          }
+
+          return "unknown";
+        }
+
+        function updateCardLogo(type) {
+          const logos = {
+            mir: "./img/logos/mir.svg",
+            mastercard: "./img/logos/mastercard.svg",
+            tinkoff: "./img/logos/tinkoff.svg",
+            unknown: "",
+          };
+          cardLogoDisplay.style.backgroundImage = `url(${logos[type] || ""})`;
+        }
+
+        // Форматирование номера карты
+        cardNumberInput.addEventListener("input", (e) => {
+          let value = e.target.value.replace(/\D/g, "").substring(0, 16);
+          value = value.replace(/(\d{4})(?=\d)/g, "$1 ");
+          e.target.value = value;
+          cardNumberDisplay.textContent = value || "#### #### #### ####";
+
+          cardError.style.display = "none"; // Скрываем ошибку при вводе
+
+          // Определяем тип карты при вводе
+          if (value.length >= 4) {
+            const cardType = detectCardType(value.replace(/\s/g, ""));
+            updateCardLogo(cardType);
+
+            // Показываем предупреждение, если карта не поддерживается
+            if (
+              cardType === "unknown" &&
+              value.replace(/\s/g, "").length >= 4
+            ) {
+              cardError.textContent =
+                "Принимаются только карты МИР, MasterCard и Tinkoff.";
+              cardError.style.display = "block";
+            }
+          } else {
+            updateCardLogo("unknown");
+          }
+        });
+
+        // Логика для имени владельца убрана
+
+        // Срок действия
+        expiryDateInput.addEventListener("input", (e) => {
+          let value = e.target.value.replace(/\D/g, "").substring(0, 4);
+          if (value.length > 2) {
+            value = value.slice(0, 2) + "/" + value.slice(2);
+          }
+          e.target.value = value;
+          cardExpiryDisplay.textContent = value || "ММ/ГГ";
+        });
+
+        // CVC
+        cvcInput.addEventListener("input", (e) => {
+          let value = e.target.value.replace(/\D/g, "").substring(0, 3);
+          e.target.value = value;
+          cvcDisplay.textContent = "*".repeat(value.length);
+        });
+
+        // Поворот карты при фокусе на CVC
+        cvcInput.addEventListener("focus", () => {
+          paymentCard.classList.add("flipped");
+        });
+
+        cvcInput.addEventListener("blur", () => {
+          paymentCard.classList.remove("flipped");
+        });
+
+        // Валидация и отправка
+        paymentForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          cardError.style.display = "none";
+          const cardNumber = cardNumberInput.value.replace(/\s/g, "");
+
+          // Простая валидация
+          if (
+            cardNumber.length < 16 ||
+            expiryDateInput.value.length < 5 ||
+            cvcInput.value.length < 3
+          ) {
+            cardError.textContent = "Пожалуйста, заполните все поля корректно.";
+            cardError.style.display = "block";
+            return;
+          }
+
+          // Проверка типа карты перед отправкой
+          const cardType = detectCardType(cardNumber);
+          if (cardType === "unknown") {
+            cardError.textContent =
+              "Карта не поддерживается. Принимаются только МИР, MasterCard и Tinkoff.";
+            cardError.style.display = "block";
+            return;
+          }
+
+          // Проверка по алгоритму Луна
+          if (!luhnCheck(cardNumber)) {
+            cardError.textContent =
+              "Неверный номер карты. Проверьте введенные данные.";
+            cardError.style.display = "block";
+            return;
+          }
+
+          // --- ОБНОВЛЕНИЕ СТАТУСА В БАЗЕ ДАННЫХ ---
+          submitButton.disabled = true;
+          submitButton.textContent = "Обработка...";
+
+          const { error: updateError } = await _supabase
+            .from("appointments")
+            .update({ status: "Completed" }) // Меняем статус на "Завершен"
+            .in("id", appointmentIds);
+
+          if (updateError) {
+            cardError.textContent = `Ошибка обновления статуса: ${updateError.message}`;
+            cardError.style.display = "block";
+            submitButton.disabled = false;
+            submitButton.textContent = `Оплатить ${totalAmount} ₽`;
+          } else {
+            // --- ОЧИСТКА КЭША ПОСЛЕ ОПЛАТЫ ---
+            const {
+              data: { session },
+            } = await _supabase.auth.getSession();
+            if (session?.user && window.appCache) {
+              const userId = session.user.id;
+              window.appCache.remove(`user_appointments_${userId}`);
+              window.appCache.remove(`user_history_${userId}_page_0`);
+            }
+
+            // Показываем "успех" и перенаправляем
+            submitButton.textContent = "Оплачено!";
+            submitButton.style.backgroundColor = "#28a745"; // Зеленый цвет
+
+            // Перенаправляем в профиль, где пользователь увидит обновленные списки
+            setTimeout(() => {
+              window.location.href = "profile.html";
+            }, 2000);
+          }
+        });
+      });
+    </script>
+    <script src="animations.js"></script>
+  </body>
+</html>

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Отзывы - ТермоКлуб</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <div class="header-content">
+          <a href="index.html" class="logo">
+            <div class="logo-icon">
+              <svg
+                width="24"
+                height="24"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"
+                />
+              </svg>
+            </div>
+            <span class="logo-text">ТермоКлуб</span>
+          </a>
+
+          <nav class="nav-desktop">
+            <a href="index.html" class="nav-link">Главная</a>
+            <a href="services.html" class="nav-link">Услуги</a>
+            <a href="specialists.html" class="nav-link">Специалисты</a>
+            <a href="reviews.html" class="nav-link active">Отзывы</a>
+            <a href="contacts.html" class="nav-link">Контакты</a>
+          </nav>
+
+          <div class="header-auth">
+            <a href="login.html" class="btn-secondary btn-sm">Вход</a>
+            <a href="register.html" class="btn-primary btn-sm">Регистрация</a>
+          </div>
+
+          <div class="header-user">
+            <div class="profile-dropdown">
+              <button id="profile-dropdown-btn" class="profile-dropdown-btn">
+                <span id="user-greeting">Привет, Пользователь!</span>
+                <svg
+                  class="profile-dropdown-icon"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  ></path>
+                </svg>
+              </button>
+              <div id="profile-dropdown-menu" class="profile-dropdown-menu">
+                <a href="profile.html" class="profile-dropdown-item"
+                  >Мой профиль</a
+                >
+                <button id="logout-btn" class="profile-dropdown-item">
+                  Выйти
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="nav-mobile">
+            <a href="index.html" class="nav-link-mobile">Главная</a>
+            <a href="services.html" class="nav-link-mobile">Услуги</a>
+            <a href="specialists.html" class="nav-link-mobile">Специалисты</a>
+            <a href="reviews.html" class="nav-link-mobile active">Отзывы</a>
+            <a href="contacts.html" class="nav-link-mobile">Контакты</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+      <div class="page-container">
+        <div class="page-header animate-on-scroll">
+          <h1 class="page-title">Отзывы наших гостей</h1>
+          <p class="page-subtitle">
+            Узнайте, что говорят о нас посетители, и поделитесь своими
+            впечатлениями.
+          </p>
+        </div>
+
+        <div class="review-form-container animate-on-scroll">
+          <div id="review-auth-message" style="display: none">
+            <p>
+              Чтобы оставить отзыв, пожалуйста,
+              <a href="login.html">войдите</a> или
+              <a href="register.html">зарегистрируйтесь</a>.
+            </p>
+          </div>
+
+          <div
+            id="review-submitted-message"
+            class="review-submitted-message"
+            style="display: none"
+          >
+            <h2 class="review-form-title">Спасибо за ваш отзыв!</h2>
+            <p>
+              Вы уже поделились своим мнением. Мы ценим вашу обратную связь.
+            </p>
+          </div>
+
+          <form id="review-form" class="review-form" style="display: none">
+            <h2 class="review-form-title">Оставить отзыв</h2>
+            <div
+              id="review-error"
+              class="auth-error"
+              style="display: none"
+            ></div>
+            <div class="form-group">
+              <label for="review-name">Ваше имя</label>
+              <input type="text" id="review-name" name="name" required />
+            </div>
+            <div class="form-group">
+              <label>Оценка</label>
+              <div class="star-rating">
+                <input
+                  type="radio"
+                  id="5-stars"
+                  name="rating"
+                  value="5"
+                /><label for="5-stars" class="star">&#9733;</label>
+                <input
+                  type="radio"
+                  id="4-stars"
+                  name="rating"
+                  value="4"
+                /><label for="4-stars" class="star">&#9733;</label>
+                <input
+                  type="radio"
+                  id="3-stars"
+                  name="rating"
+                  value="3"
+                /><label for="3-stars" class="star">&#9733;</label>
+                <input
+                  type="radio"
+                  id="2-stars"
+                  name="rating"
+                  value="2"
+                /><label for="2-stars" class="star">&#9733;</label>
+                <input
+                  type="radio"
+                  id="1-star"
+                  name="rating"
+                  value="1"
+                  required
+                /><label for="1-star" class="star">&#9733;</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="review-text">Текст отзыва</label>
+              <textarea
+                id="review-text"
+                name="text"
+                rows="5"
+                placeholder="Поделитесь вашими впечатлениями..."
+              ></textarea>
+            </div>
+            <button type="submit" class="btn-primary btn-full">
+              Отправить отзыв
+            </button>
+          </form>
+        </div>
+
+        <div id="reviews-list" class="reviews-list">
+          <div class="loader"></div>
+        </div>
+      </div>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-column">
+            <div class="footer-logo">
+              <div class="logo-icon">
+                <svg
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"
+                  />
+                </svg>
+              </div>
+              <span>ТермоКлуб</span>
+            </div>
+            <p class="footer-description">
+              Ваш оазис релаксации и здоровья в центре города
+            </p>
+          </div>
+
+          <div class="footer-column">
+            <h3 class="footer-title">Контакты</h3>
+            <div class="footer-contacts">
+              <a href="tel:+74951234567" class="footer-contact">
+                +7 (495) 123-45-67
+              </a>
+              <a href="mailto:info@termoclub.ru" class="footer-contact">
+                info@termoclub.ru
+              </a>
+            </div>
+          </div>
+
+          <div class="footer-column">
+            <h3 class="footer-title">Навигация</h3>
+            <nav class="footer-nav">
+              <a href="index.html">Главная</a>
+              <a href="services.html">Услуги</a>
+              <a href="specialists.html">Специалисты</a>
+              <a href="reviews.html">Отзывы</a>
+              <a href="contacts.html">Контакты</a>
+            </nav>
+          </div>
+
+          <div class="footer-column">
+            <div class="footer-hours">
+              <p>Часы работы:<br />Пн-Вс: 08:00 - 23:00</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">© 2025 ТермоКлуб. Все права защищены.</div>
+      </div>
+    </footer>
+
+    <script src="auth.js"></script>
+    <script src="reviews.js"></script>
+    <script src="animations.js"></script>
+  </body>
+</html>

@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Мой профиль - ТермоКлуб</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <div class="header-content">
+          <a href="index.html" class="logo">
+            <div class="logo-icon">
+              <svg
+                width="24"
+                height="24"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"
+                />
+              </svg>
+            </div>
+            <span class="logo-text">ТермоКлуб</span>
+          </a>
+
+          <nav class="nav-desktop">
+            <a href="index.html" class="nav-link">Главная</a>
+            <a href="services.html" class="nav-link">Услуги</a>
+            <a href="specialists.html" class="nav-link">Специалисты</a>
+            <a href="reviews.html" class="nav-link">Отзывы</a>
+            <a href="contacts.html" class="nav-link">Контакты</a>
+          </nav>
+
+          <div class="header-auth">
+            <a href="login.html" class="btn-secondary btn-sm">Вход</a>
+            <a href="register.html" class="btn-primary btn-sm">Регистрация</a>
+          </div>
+
+          <div class="header-user">
+            <div class="profile-dropdown">
+              <button id="profile-dropdown-btn" class="profile-dropdown-btn">
+                <span id="user-greeting">Привет, Пользователь!</span>
+                <svg
+                  class="profile-dropdown-icon"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  ></path>
+                </svg>
+              </button>
+              <div id="profile-dropdown-menu" class="profile-dropdown-menu">
+                <a href="profile.html" class="profile-dropdown-item"
+                  >Мой профиль</a
+                >
+                <button id="logout-btn" class="profile-dropdown-item">
+                  Выйти
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-container">
+      <div class="page-header animate-on-scroll">
+        <h1 class="page-title">Мой профиль</h1>
+        <p class="page-subtitle">
+          Здесь вы можете обновить свои личные данные.
+        </p>
+      </div>
+
+      <div class="profile-layout">
+        <aside class="profile-sidebar">
+          <button class="profile-sidebar-btn active" data-tab="appointments">
+            Мои записи
+          </button>
+          <button class="profile-sidebar-btn" data-tab="general">
+            Личные данные
+          </button>
+          <button class="profile-sidebar-btn" data-tab="history">
+            История записей
+          </button>
+          <button class="profile-sidebar-btn" data-tab="security">
+            Безопасность
+          </button>
+        </aside>
+
+        <div class="profile-content">
+          <div id="tab-appointments" class="profile-tab-content active">
+            <div class="profile-section-card">
+              <div
+                id="appointments-actions"
+                style="margin-bottom: 1.5rem"
+              ></div>
+              <h2 class="profile-section-title">Актуальные записи</h2>
+              <div id="appointments-list" class="appointments-list">
+                <div class="loader"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="tab-general" class="profile-tab-content">
+            <div class="profile-section-card">
+              <h2 class="profile-section-title">Личные данные</h2>
+              <form id="profile-form" class="profile-form">
+                <div class="form-message-container">
+                  <div
+                    id="profile-error"
+                    class="auth-error"
+                    style="visibility: hidden"
+                  ></div>
+                  <div
+                    id="profile-success"
+                    class="success-message"
+                    style="visibility: hidden"
+                  >
+                    Данные успешно обновлены!
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="profile-email">Email</label>
+                  <input
+                    type="email"
+                    id="profile-email"
+                    name="email"
+                    disabled
+                  />
+                  <small>Email нельзя изменить.</small>
+                </div>
+                <div class="form-group">
+                  <label for="profile-name">Ваше имя</label>
+                  <input type="text" id="profile-name" name="name" required />
+                </div>
+                <div class="form-group">
+                  <label for="profile-phone">Телефон</label>
+                  <input
+                    type="tel"
+                    id="profile-phone"
+                    name="phone"
+                    placeholder="+7 (999) 999-99-99"
+                  />
+                </div>
+                <button type="submit" class="btn-primary btn-full">
+                  Сохранить изменения
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div id="tab-security" class="profile-tab-content">
+            <div class="profile-section-card">
+              <h2 class="profile-section-title">Смена пароля</h2>
+              <form id="password-form" class="profile-form">
+                <div class="form-message-container">
+                  <div
+                    id="password-error"
+                    class="auth-error"
+                    style="visibility: hidden"
+                  ></div>
+                  <div
+                    id="password-success"
+                    class="success-message"
+                    style="visibility: hidden"
+                  >
+                    Пароль успешно изменен!
+                  </div>
+                </div>
+                <div class="form-group password-group">
+                  <label for="new-password">Новый пароль</label>
+                  <input
+                    type="password"
+                    id="new-password"
+                    name="new-password"
+                    required
+                    minlength="6"
+                  />
+                  <button type="button" class="password-toggle-profile">👁️</button>
+                  <small>Пароль должен содержать минимум 6 символов.</small>
+                </div>
+                <div class="form-group password-group">
+                  <label for="confirm-password">Подтвердите новый пароль</label>
+                  <input
+                    type="password"
+                    id="confirm-password"
+                    name="confirm-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle-profile"
+                    style="margin-top: 15px"
+                  >
+                    👁️
+                  </button>
+                </div>
+                <button type="submit" class="btn-primary btn-full">
+                  Изменить пароль
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div id="tab-history" class="profile-tab-content">
+            <div class="profile-section-card">
+              <h2 class="profile-section-title">Прошедшие визиты</h2>
+              <div id="history-list" class="appointments-list">
+                <div class="loader"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-column">
+            <div class="footer-logo">
+              <div class="logo-icon">
+                <svg
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"
+                  />
+                </svg>
+              </div>
+              <span>ТермоКлуб</span>
+            </div>
+            <p class="footer-description">
+              Ваш оазис релаксации и здоровья в центре города
+            </p>
+          </div>
+
+          <div class="footer-column">
+            <h3 class="footer-title">Навигация</h3>
+            <nav class="footer-nav">
+              <a href="index.html">Главная</a>
+              <a href="services.html">Услуги</a>
+              <a href="specialists.html">Специалисты</a>
+              <a href="reviews.html">Отзывы</a>
+              <a href="contacts.html">Контакты</a>
+            </nav>
+          </div>
+        </div>
+
+        <div class="footer-bottom">© 2025 ТермоКлуб. Все права защищены.</div>
+      </div>
+    </footer>
+
+    <div id="cancel-confirm-modal" class="modal-overlay">
+      <div class="modal-content">
+        <button
+          id="cancel-modal-close-btn"
+          class="modal-close-btn"
+          aria-label="Закрыть"
+        >
+          &times;
+        </button>
+        <h2 class="modal-title">Подтверждение отмены</h2>
+        <p class="modal-text">
+          Вы уверены, что хотите отменить эту запись? Это действие нельзя будет
+          отменить.
+        </p>
+        <div class="modal-actions">
+          <button id="cancel-modal-back-btn" class="btn-secondary">
+            Нет, вернуться
+          </button>
+          <button id="cancel-modal-confirm-btn" class="btn-danger">
+            Да, отменить
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="profile.js"></script>
+    <script src="animations.js"></script>
+  </body>
+</html>

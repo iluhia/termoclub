@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Регистрация - ТермоКлуб</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+  <body>
+    <div class="auth-page">
+      <div class="auth-card">
+        <div class="auth-header">
+          <a href="index.html" class="logo">
+            <div class="logo-icon">
+              <svg
+                width="24"
+                height="24"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"
+                />
+              </svg>
+            </div>
+            <span class="logo-text">ТермоКлуб</span>
+          </a>
+          <h1 class="auth-title">Создание аккаунта</h1>
+          <p class="auth-subtitle">
+            Уже есть аккаунт? <a href="login.html">Войти</a>
+          </p>
+        </div>
+
+        <form id="register-form" class="auth-form">
+          <div id="auth-error" class="auth-error" style="display: none"></div>
+          <div class="form-group">
+            <label for="name">Имя</label>
+            <input type="text" id="name" name="name" required />
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required />
+          </div>
+          <div class="form-group">
+            <label for="phone">Телефон</label>
+            <input type="tel" id="phone" name="phone" />
+          </div>
+          <div class="form-group password-group">
+            <label for="password">Пароль</label>
+            <input type="password" id="password" name="password" required />
+            <button type="button" class="password-toggle">👁️</button>
+          </div>
+          <div class="form-group password-group">
+            <label for="confirm-password">Подтвердите пароль</label>
+            <input
+              type="password"
+              id="confirm-password"
+              name="confirm-password"
+              required
+            />
+            <button type="button" class="password-toggle">👁️</button>
+          </div>
+          <button type="submit" class="btn-primary btn-full">
+            Зарегистрироваться
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Модальное окно успеха (ДОБАВЛЕНО) -->
+    <div id="success-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-icon">
+          <svg
+            class="feature-check"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M5 13l4 4L19 7"
+            />
+          </svg>
+        </div>
+        <h2 class="modal-title">Регистрация прошла успешно!</h2>
+        <p class="modal-text">Теперь вы можете войти в свой аккаунт.</p>
+      </div>
+    </div>
+
+    <script src="auth.js"></script>
+  </body>
+</html>

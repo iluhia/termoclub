@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Услуги - ТермоКлуб</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container">
+        <div class="header-content">
+          <a href="index.html" class="logo">
+            <div class="logo-icon">
+              <svg
+                width="24"
+                height="24"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"
+                />
+              </svg>
+            </div>
+            <span class="logo-text">ТермоКлуб</span>
+          </a>
+
+          <nav class="nav-desktop">
+            <a href="index.html" class="nav-link">Главная</a>
+            <a href="services.html" class="nav-link active">Услуги</a>
+            <a href="specialists.html" class="nav-link">Специалисты</a>
+            <a href="reviews.html" class="nav-link">Отзывы</a>
+            <a href="contacts.html" class="nav-link">Контакты</a>
+          </nav>
+
+          <div class="header-auth">
+            <a href="login.html" class="btn-secondary btn-sm">Вход</a>
+            <a href="register.html" class="btn-primary btn-sm">Регистрация</a>
+          </div>
+
+          <div class="header-user">
+            <div class="profile-dropdown">
+              <button id="profile-dropdown-btn" class="profile-dropdown-btn">
+                <span id="user-greeting">Привет, Пользователь!</span>
+                <svg
+                  class="profile-dropdown-icon"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  ></path>
+                </svg>
+              </button>
+              <div id="profile-dropdown-menu" class="profile-dropdown-menu">
+                <a href="profile.html" class="profile-dropdown-item"
+                  >Мой профиль</a
+                >
+                <button id="logout-btn" class="profile-dropdown-item">
+                  Выйти
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="nav-mobile">
+            <a href="index.html" class="nav-link-mobile">Главная</a>
+            <a href="services.html" class="nav-link-mobile active">Услуги</a>
+            <a href="specialists.html" class="nav-link-mobile">Специалисты</a>
+            <a href="reviews.html" class="nav-link-mobile">Отзывы</a>
+            <a href="contacts.html" class="nav-link-mobile">Контакты</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+      <div class="page-container">
+        <div class="page-header animate-on-scroll">
+          <h1 class="page-title">Наши услуги</h1>
+          <p class="page-subtitle">
+            Выберите процедуру, которая подарит вам незабываемые впечатления и
+            глубокое расслабление.
+          </p>
+        </div>
+
+        <div id="services-grid" class="dynamic-services-grid">
+          <div class="loader"></div>
+        </div>
+      </div>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-column">
+            <div class="footer-logo">
+              <div class="logo-icon">
+                <svg
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"
+                  />
+                </svg>
+              </div>
+              <span>ТермоКлуб</span>
+            </div>
+            <p class="footer-description">
+              Ваш оазис релаксации и здоровья в центре города
+            </p>
+          </div>
+
+          <div class="footer-column">
+            <h3 class="footer-title">Контакты</h3>
+            <div class="footer-contacts">
+              <a href="tel:+74951234567" class="footer-contact">
+                <svg
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                  />
+                </svg>
+                +7 (495) 123-45-67
+              </a>
+              <a href="mailto:info@termoclub.ru" class="footer-contact">
+                <svg
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                  />
+                </svg>
+                info@termoclub.ru
+              </a>
+            </div>
+          </div>
+
+          <div class="footer-column">
+            <h3 class="footer-title">Навигация</h3>
+            <nav class="footer-nav">
+              <a href="index.html">Главная</a>
+              <a href="services.html">Услуги</a>
+              <a href="specialists.html">Специалисты</a>
+              <a href="reviews.html">Отзывы</a>
+              <a href="contacts.html">Контакты</a>
+            </nav>
+          </div>
+
+          <div class="footer-column">
+            <div class="footer-hours">
+              <p>Часы работы:<br />Пн-Вс: 08:00 - 23:00</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">© 2025 ТермоКлуб. Все права защищены.</div>
+      </div>
+    </footer>
+
+    <div id="details-modal" class="modal-overlay">
+      <div class="modal-content details-modal-content">
+        <button
+          id="details-modal-close-btn"
+          class="modal-close-btn"
+          aria-label="Закрыть"
+        >
+          &times;
+        </button>
+        <div id="details-modal-body"></div>
+      </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="services.js"></script>
+    <script src="animations.js"></script>
+  </body>
+</html>
